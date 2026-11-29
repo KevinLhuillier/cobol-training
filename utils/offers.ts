@@ -7,7 +7,7 @@ export interface OfferRow {
     price_cents: number;
     original_price_cents: number | null;
     features: string[];
-    stripe_price_id: string | null;
+    paddle_price_id: string | null;
     mainframe_months: number | null;
 }
 
@@ -19,8 +19,7 @@ export const DEFAULT_SUBSCRIPTION_OFFER = {
         "Access to all modules",
         "Quizzes, exercises, and a final project",
         "Mainframe Access",
-        "Personalized feedback on exercises",
-        "Support on Teams with the instructor",
+        "Support for questions about the course content",
     ],
 };
 
@@ -49,13 +48,21 @@ export function getPurchasableOffers(status: string | null): OfferKind[] {
     }
 }
 
+/** Tarif de renouvellement Mainframe Access, affiché dans la devise du visiteur via LocalizedPriceText. */
+export interface AddonRenewalPrice {
+    priceId: string;
+    priceCents: number;
+}
+
 /**
- * Tarif mensuel préférentiel "Mainframe + Feedback" rappelé sur la carte de l'offre à vie (landing et
+ * Tarif mensuel préférentiel Mainframe Access rappelé sur la carte de l'offre à vie (landing et
  * /dashboard/subscribe). Lu directement sur l'offre LIFETIME_ADDON : ce que voit l'acheteur est exactement
  * ce qu'il paiera plus tard. Omis (null) tant que cette offre n'est pas configurée/achetable.
  */
-export function getAddonRenewalPrice(addonOffer: OfferRow | undefined): string | null {
-    return addonOffer?.stripe_price_id && addonOffer.price_cents > 0 ? formatOfferPrice(addonOffer.price_cents) : null;
+export function getAddonRenewalPrice(addonOffer: OfferRow | undefined): AddonRenewalPrice | null {
+    return addonOffer?.paddle_price_id && addonOffer.price_cents > 0
+        ? { priceId: addonOffer.paddle_price_id, priceCents: addonOffer.price_cents }
+        : null;
 }
 
 export function formatOfferPrice(cents: number): string {

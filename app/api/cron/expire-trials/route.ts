@@ -1,7 +1,6 @@
 import { createAdminClient } from "@/utils/supabase/admin";
 import { sendTrialExpiredEmail, sendAdminTrialExpiredEmail, sendTrialEndingSoonEmail, sendTrialCheckInEmail, sendLifetimeMainframeEndedEmail, type TrialDiscount } from "@/utils/mail";
-import { stripe } from "@/utils/stripe";
-import { createTrialDiscountPromotionCode } from "@/utils/stripe-trial-discount";
+import { createTrialDiscountCode } from "@/utils/paddle-trial-discount";
 
 export const runtime = "nodejs";
 
@@ -19,38 +18,39 @@ export async function GET(request: Request) {
         .update({ subscription_status: "EXPIRED" })
         .eq("subscription_status", "TRIAL")
         .lt("trial_ends_at", new Date().toISOString())
-        .select("id, email, name, stripe_customer_id");
+        .select("id, email, name");
 
     if (expireError) {
         console.error("Failed to expire trials:", expireError);
         return new Response("Failed to expire trials", { status: 500 });
     }
 
+    // La remise ne s'applique qu'à l'abonnement mensuel : sans Price Paddle configuré, pas de code.
+    const { data: subscriptionOffer } = await supabase
+        .from("offer_settings")
+        .select("paddle_price_id")
+        .eq("kind", "SUBSCRIPTION")
+        .maybeSingle();
+    const subscriptionPriceId = subscriptionOffer?.paddle_price_id ?? null;
+
     for (const expiredUser of expiredUsers || []) {
         if (!expiredUser.email) continue;
 
-        // Génère un code -20%/48h pour relancer l'utilisateur (cf. utils/stripe-trial-discount.ts).
-        // Ne doit jamais empêcher l'envoi du mail : en cas d'échec Stripe, on retombe sur un CTA
+        // Génère un code -20%/48h pour relancer l'utilisateur (cf. utils/paddle-trial-discount.ts).
+        // Ne doit jamais empêcher l'envoi du mail : en cas d'échec Paddle, on retombe sur un CTA
         // générique dans sendTrialExpiredEmail plutôt que de sauter cet utilisateur.
         let discount: TrialDiscount | null = null;
-        try {
-            let customerId = expiredUser.stripe_customer_id;
-            if (!customerId) {
-                const customer = await stripe.customers.create({
-                    email: expiredUser.email,
-                    metadata: { supabase_user_id: expiredUser.id },
-                });
-                customerId = customer.id;
-                await supabase.from("users").update({ stripe_customer_id: customerId }).eq("id", expiredUser.id);
+        if (subscriptionPriceId) {
+            try {
+                discount = await createTrialDiscountCode(subscriptionPriceId);
+                await supabase
+                    .from("users")
+                    .update({ trial_discount_code: discount.code, trial_discount_expires_at: discount.expiresAt })
+                    .eq("id", expiredUser.id);
+            } catch (couponError) {
+                console.error("Failed to generate trial discount code:", couponError);
+                discount = null;
             }
-
-            discount = await createTrialDiscountPromotionCode(customerId);
-            await supabase
-                .from("users")
-                .update({ trial_discount_code: discount.code, trial_discount_expires_at: discount.expiresAt })
-                .eq("id", expiredUser.id);
-        } catch (couponError) {
-            console.error("Failed to generate trial discount coupon:", couponError);
         }
 
         try {

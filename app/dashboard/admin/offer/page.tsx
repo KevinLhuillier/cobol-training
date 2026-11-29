@@ -29,7 +29,7 @@ export default async function AdminOfferPage({
     // 2. FETCH : Paramètres actuels des trois offres (une ligne par type, cf. offer_settings.kind)
     const { data: offerRows } = await supabase
         .from("offer_settings")
-        .select("kind, title, price_cents, original_price_cents, features, stripe_price_id, mainframe_months");
+        .select("kind, title, price_cents, original_price_cents, features, paddle_price_id, mainframe_months");
 
     const offerByKind = new Map<OfferKind, NonNullable<typeof offerRows>[number]>((offerRows || []).map((row) => [row.kind as OfferKind, row]));
 
@@ -37,20 +37,20 @@ export default async function AdminOfferPage({
         {
             kind: "SUBSCRIPTION",
             heading: "Subscription",
-            description: "Monthly subscription: all modules, mainframe access and feedback while it stays active.",
+            description: "Monthly subscription: all modules and mainframe access while it stays active.",
             fallbackTitle: "Cobol Training subscription",
         },
         {
             kind: "LIFETIME",
             heading: "Lifetime",
-            description: "One-time payment: lifetime access to all modules, plus mainframe access and feedback for a limited period.",
+            description: "One-time payment: lifetime access to all modules, plus mainframe access for a limited period.",
             fallbackTitle: "Cobol Training Lifetime",
         },
         {
             kind: "LIFETIME_ADDON",
-            heading: "Mainframe + Feedback (lifetime members)",
+            heading: "Mainframe Access (lifetime members)",
             description: "Monthly subscription at a preferential rate. Only shown to lifetime members whose included mainframe period has ended.",
-            fallbackTitle: "Mainframe + Feedback",
+            fallbackTitle: "Mainframe Access",
         },
     ];
 
@@ -123,7 +123,7 @@ export default async function AdminOfferPage({
                                 priceCents: offer?.price_cents ?? 0,
                                 originalPriceCents: offer?.original_price_cents ?? null,
                                 features: offer?.features ?? [],
-                                stripePriceId: offer?.stripe_price_id ?? "",
+                                paddlePriceId: offer?.paddle_price_id ?? "",
                                 mainframeMonths: offer?.mainframe_months ?? null,
                             }}
                         />

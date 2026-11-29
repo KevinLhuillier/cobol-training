@@ -51,10 +51,10 @@ export default async function SettingsPage() {
     if (status === "ACTIVE") {
         const { data: lifetimeOffer } = await supabase
             .from("offer_settings")
-            .select("stripe_price_id")
+            .select("paddle_price_id")
             .eq("kind", "LIFETIME")
             .maybeSingle();
-        showLifetimeUpgrade = !!lifetimeOffer?.stripe_price_id;
+        showLifetimeUpgrade = !!lifetimeOffer?.paddle_price_id;
     }
 
     return (

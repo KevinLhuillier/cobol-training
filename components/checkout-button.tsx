@@ -4,7 +4,8 @@ import { useState } from "react";
 import { Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { createCheckoutSession } from "@/app/actions/stripe";
+import { getPaddleClient } from "@/lib/paddle-client";
+import { createCheckout } from "@/app/actions/billing";
 import type { OfferKind } from "@/utils/offers";
 
 interface CheckoutButtonProps {
@@ -15,8 +16,9 @@ interface CheckoutButtonProps {
 }
 
 /**
- * Déclenche réellement la session de paiement Stripe (contrairement à SubscribeButton,
- * qui se contente de rediriger vers la page de présentation de l'offre /dashboard/subscribe).
+ * Ouvre réellement le checkout Paddle en overlay (contrairement à SubscribeButton, qui se contente
+ * de rediriger vers la page de présentation de l'offre /dashboard/subscribe). Paddle détecte le
+ * pays du client, applique le prix local éventuel et calcule la taxe du pays.
  */
 export function CheckoutButton({ className, children, offerKind = "SUBSCRIPTION", promoCode }: CheckoutButtonProps) {
     const [isLoading, setIsLoading] = useState(false);
@@ -26,10 +28,23 @@ export function CheckoutButton({ className, children, offerKind = "SUBSCRIPTION"
         setIsLoading(true);
         setError(null);
         try {
-            const { url } = await createCheckoutSession(offerKind, promoCode);
-            window.location.href = url;
+            const [params, paddle] = await Promise.all([createCheckout(offerKind, promoCode), getPaddleClient()]);
+            if (!paddle) throw new Error("The payment page couldn't be loaded. Please try again.");
+
+            paddle.Checkout.open({
+                items: [{ priceId: params.priceId, quantity: 1 }],
+                customer: { id: params.customerId },
+                customData: params.customData,
+                ...(params.discountCode ? { discountCode: params.discountCode } : {}),
+                settings: {
+                    displayMode: "overlay",
+                    allowLogout: false,
+                    successUrl: `${window.location.origin}/dashboard?subscribed=true`,
+                },
+            });
         } catch (err) {
             setError(err instanceof Error ? err.message : "Something went wrong.");
+        } finally {
             setIsLoading(false);
         }
     };

@@ -65,13 +65,13 @@ export default async function DashboardLayout({
                 }
                 if (subscriptionStatus === "ACTIVE") {
                     // Un abonné peut passer à l'offre à vie, mais seulement une fois celle-ci configurée
-                    // (prix Stripe renseigné dans l'admin) : sinon le bouton mènerait à une page vide.
+                    // (prix Paddle renseigné dans l'admin) : sinon le bouton mènerait à une page vide.
                     const { data: lifetimeOffer } = await supabase
                         .from("offer_settings")
-                        .select("stripe_price_id")
+                        .select("paddle_price_id")
                         .eq("kind", "LIFETIME")
                         .maybeSingle();
-                    lifetimeOfferAvailable = !!lifetimeOffer?.stripe_price_id;
+                    lifetimeOfferAvailable = !!lifetimeOffer?.paddle_price_id;
                 }
             }
 

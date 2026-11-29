@@ -13,7 +13,7 @@ import {
     DialogFooter,
     DialogClose,
 } from "@/components/ui/dialog";
-import { cancelSubscription } from "@/app/actions/stripe";
+import { cancelSubscription } from "@/app/actions/billing";
 
 interface CancelSubscriptionButtonProps {
     /** Offre préférentielle mainframe + feedback : les modules restent acquis après l'annulation. */
