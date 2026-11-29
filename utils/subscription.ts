@@ -70,25 +70,6 @@ export function hasAnyLessonAccess(
 }
 
 /**
- * Droit de soumettre un exercice pour correction. Perdu à la fin de l'essai (EXPIRED), en cas
- * d'échec de paiement (UNPAID) et à la fin de la période de feedback de l'offre à vie ; les autres
- * statuts gardent leur comportement historique (miroir de feedback_access_revoked()).
- */
-export function hasFeedbackAccess(user: SubscriptionInfo): boolean {
-    if (
-        user.subscription_status === "EXPIRED" ||
-        user.subscription_status === "UNPAID" ||
-        user.subscription_status === "LIFETIME_EXPIRED"
-    ) {
-        return false;
-    }
-    if (user.subscription_status === "LIFETIME") {
-        return !!user.mainframe_ends_at && new Date(user.mainframe_ends_at) > new Date();
-    }
-    return true;
-}
-
-/**
  * Nombre de jours restants avant une date de fin (0 si passée ou absente) : fin d'essai ou
  * fin de la fenêtre mainframe + feedback de l'offre à vie.
  */

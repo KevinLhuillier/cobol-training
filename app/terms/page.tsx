@@ -133,8 +133,8 @@ export default function TermsPage() {
                     <li>Share your account credentials, or your mainframe (TSO) credentials, with anyone else.</li>
                 </LegalList>
                 <p>
-                    You keep ownership of the solutions and code you submit for correction. By submitting
-                    them, you allow us to use them solely to review your work and provide feedback.
+                    You keep ownership of the code you write and of what you share with us in messages. By sharing
+                    it, you allow us to use it solely to answer your questions.
                 </p>
             </LegalSection>
 

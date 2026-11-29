@@ -18,13 +18,12 @@ import { LessonBlocksView } from "@/components/courses/lesson-blocks/lesson-bloc
 import type { LessonBlock } from "@/components/courses/lesson-blocks/types";
 import { CourseProgressButton } from "@/components/courses/course-progress-button";
 import { LessonLinkIndicator } from "@/components/courses/lesson-link-indicator";
-import { ExerciseForm } from "@/components/courses/exercise-form";
 import { QuizPlayer } from "@/components/courses/quiz/quiz-player";
 import type { QuizQuestion } from "@/components/courses/quiz/types";
 
 // 🟢 Import du client serveur Supabase
 import { createClient } from "@/utils/supabase/server";
-import { hasAnyLessonAccess, hasFeedbackAccess, hasLessonAccess } from "@/utils/subscription";
+import { hasAnyLessonAccess, hasLessonAccess } from "@/utils/subscription";
 import { courseKindListHref } from "@/components/courses/course-kind";
 
 export default async function CoursePlayer({
@@ -72,9 +71,6 @@ export default async function CoursePlayer({
                     type,
                     lessonProgress:lesson_progress (
                         isCompleted:is_completed,
-                        exerciseAnswer:exercise_answer,
-                        exerciseStatus:exercise_status,
-                        reviewFeedback:review_feedback,
                         user_id
                     ),
                     quizAttempts:quiz_attempts (
@@ -124,20 +120,12 @@ export default async function CoursePlayer({
         mainframe_ends_at: profile?.mainframe_ends_at ?? null,
     };
 
-    // Correction/feedback des exercices : retirée aux membres de l'offre à vie une fois leur
-    // fenêtre terminée (ils gardent l'accès aux modules). Garde réelle côté base : trigger
-    // enforce_feedback_access sur lesson_progress ; ceci ne sert qu'à expliquer l'absence du bouton.
-    const canRequestFeedback = hasFeedbackAccess(subscriptionInfo);
-
 // 3. FORMATAGE DES DONNÉES
 
     // 🟢 3a. Définition des types pour rassurer TypeScript et ESLint
     type RawProgress = {
         user_id: string;
         isCompleted: boolean | null;
-        exerciseAnswer: string | null;
-        exerciseStatus: string | null;
-        reviewFeedback: string | null;
     };
 
     type RawQuizAttempt = {
@@ -305,12 +293,9 @@ export default async function CoursePlayer({
                         ) : (
                             <>
                                 {/* blocs (vidéo/texte/image/code, dans l'ordre choisi par l'admin). Le bloc
-                                    Solution éventuel n'affiche son contenu que si l'exercice est approuvé. */}
+                                    Solution éventuel (leçons Exercise) est replié : l'élève l'ouvre quand il veut. */}
                                 {currentLesson.contentBlocks && currentLesson.contentBlocks.length > 0 ? (
-                                    <LessonBlocksView
-                                        blocks={currentLesson.contentBlocks}
-                                        isSolutionUnlocked={currentLesson.lessonProgress?.[0]?.exerciseStatus === "APPROVED"}
-                                    />
+                                    <LessonBlocksView blocks={currentLesson.contentBlocks} />
                                 ) : (
                                     <div className="bg-ui-page p-6 rounded-lg border border-ui-line">
                                         <p className="italic text-ui-muted">No instructions or content provided.</p>
@@ -319,29 +304,13 @@ export default async function CoursePlayer({
 
                                 {/* 3. ACTIONS DE VALIDATION */}
                                 <div className="pt-6 border-t border-ui-line flex flex-col sm:flex-row sm:items-center sm:justify-end gap-4">
-                                    {currentLesson.type === "EXERCISE" ? (
-                                        <div className="w-full">
-                                            <ExerciseForm
-                                                courseId={courseId}
-                                                chapterId={currentChapter!.id}
-                                                lessonId={currentLesson.id}
-                                                initialAnswer={currentLesson.lessonProgress?.[0]?.exerciseAnswer}
-                                                isCompleted={isCurrentLessonCompleted}
-                                                exerciseStatus={currentLesson.lessonProgress?.[0]?.exerciseStatus}
-                                                reviewFeedback={currentLesson.lessonProgress?.[0]?.reviewFeedback}
-                                                canRequestFeedback={canRequestFeedback}
-                                                nextLessonId={nextLesson?.id}
-                                            />
-                                        </div>
-                                    ) : (
-                                        <CourseProgressButton
-                                            courseId={courseId}
-                                            chapterId={currentChapter!.id}
-                                            lessonId={currentLesson.id}
-                                            isCompleted={isCurrentLessonCompleted}
-                                            nextLessonId={nextLesson?.id}
-                                        />
-                                    )}
+                                    <CourseProgressButton
+                                        courseId={courseId}
+                                        chapterId={currentChapter!.id}
+                                        lessonId={currentLesson.id}
+                                        isCompleted={isCurrentLessonCompleted}
+                                        nextLessonId={nextLesson?.id}
+                                    />
                                 </div>
                             </>
                         )}

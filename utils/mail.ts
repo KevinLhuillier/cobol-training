@@ -116,63 +116,6 @@ export async function sendAdminRegistrationBlockedEmail(name: string, email: str
     });
 }
 
-function escapeHtml(value: string): string {
-    return value
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-}
-
-/**
- * Notifie le propriétaire de l'application qu'un étudiant vient de soumettre un exercice à la
- * correction (cf. notifyExerciseSubmitted). Les valeurs viennent de l'utilisateur : on les échappe.
- */
-export async function sendAdminExerciseSubmittedEmail(params: {
-    studentName: string;
-    studentEmail: string;
-    courseTitle: string;
-    lessonTitle: string;
-    submittedAt: string;
-}) {
-    const reviewUrl = `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/review`;
-    const submittedAt = new Date(params.submittedAt).toLocaleString("en-GB", {
-        dateStyle: "medium",
-        timeStyle: "short",
-        timeZone: "Europe/Paris",
-    });
-
-    return await resend.emails.send({
-        from: FROM_EMAIL,
-        to: ADMIN_EMAIL,
-        subject: "New exercise submitted 📝",
-        html: renderAdminNotificationEmail(
-            "New exercise submitted",
-            `
-              <p style="margin: 0 0 4px 0; color: #64748b; font-size: 14px; line-height: 20px;">
-                A student just submitted an exercise for review:
-              </p>
-              <p style="margin: 0 0 16px 0; color: #0f172a; font-size: 15px; line-height: 22px;">
-                <strong>${escapeHtml(params.studentName)}</strong> — ${escapeHtml(params.studentEmail)}
-              </p>
-              <p style="margin: 0 0 4px 0; color: #64748b; font-size: 14px; line-height: 20px;">
-                Course: <strong style="color: #0f172a;">${escapeHtml(params.courseTitle)}</strong>
-              </p>
-              <p style="margin: 0 0 4px 0; color: #64748b; font-size: 14px; line-height: 20px;">
-                Lesson: <strong style="color: #0f172a;">${escapeHtml(params.lessonTitle)}</strong>
-              </p>
-              <p style="margin: 0 0 16px 0; color: #64748b; font-size: 14px; line-height: 20px;">
-                Submitted: <strong style="color: #0f172a;">${submittedAt}</strong> (Paris time)
-              </p>
-              <p style="margin: 0; font-size: 14px; line-height: 20px;">
-                <a href="${reviewUrl}" style="color: #2563eb; font-weight: bold;">Open pending reviews</a>
-              </p>
-            `
-        ),
-    });
-}
-
 /**
  * Notifie le propriétaire de l'application qu'un nouvel abonnement vient d'être souscrit.
  */
@@ -564,72 +507,6 @@ export async function sendTsoUnlockEmail(
 }
 
 /**
- * Envoie une notification lorsqu'un exercice est corrigé
- */
-export async function sendExerciseReviewed(toEmail: string, studentName: string, exerciseTitle: string, isApproved: boolean) {
-    const statusText = isApproved ? "APPROVED 🎉" : "REJECTED. Please check your feedback 📝";
-    const statusColor = isApproved ? "#10b981" : "#ef4444"; // Vert ou Rouge
-    const dashboardUrl = `${process.env.NEXT_PUBLIC_APP_URL}/dashboard`;
-
-    return await resend.emails.send({
-        from: FROM_EMAIL,
-        to: toEmail,
-        subject: `Update on your exercise: ${exerciseTitle}`,
-        html: `
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-</head>
-<body style="margin: 0; padding: 0; background-color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
-  <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #f1f5f9; padding: 40px 20px;">
-    <tr>
-      <td align="center">
-        <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 500px; background-color: #ffffff; border-radius: 24px; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); padding: 40px;">
-          
-          <tr>
-            <td align="center" style="padding-bottom: 24px;">
-              <img src="${LOGO_CT_DATA_URI}" alt="Cobol Training" width="56" height="64" style="display: block; margin: 0 auto;" />
-            </td>
-          </tr>
-          
-          <tr>
-            <td align="left" style="padding-bottom: 32px;">
-              <p style="margin: 0 0 16px 0; color: #0f172a; font-size: 16px; font-weight: 600;">
-                Hello ${studentName},
-              </p>
-              <p style="margin: 0 0 16px 0; color: #64748b; font-size: 15px; line-height: 24px;">
-                Your instructor has reviewed your solution for the exercise <strong>"${exerciseTitle}"</strong>.
-              </p>
-              <p style="margin: 0 0 24px 0; font-size: 16px; font-weight: bold; color: ${statusColor};">
-                Status: ${statusText}
-              </p>
-              <p style="margin: 0; color: #64748b; font-size: 15px; line-height: 24px;">
-                Log in to your workspace to see the detailed feedback from your instructor.
-              </p>
-            </td>
-          </tr>
-          
-          <tr>
-            <td align="center">
-              <a href="${dashboardUrl}" style="display: inline-block; background-color: #0f172a; color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600; padding: 14px 32px; border-radius: 12px;">
-                View Feedback
-              </a>
-            </td>
-          </tr>
-
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>
-        `
-    });
-}
-
-/**
  * Envoie une confirmation lorsque l'abonnement passe en statut ACTIVE (webhook Stripe)
  */
 export async function sendSubscriptionActivatedEmail(toEmail: string, studentName: string) {
@@ -760,7 +637,7 @@ export async function sendLifetimeActivatedEmail(
             studentName,
             [
                 "Thanks for your purchase! You now have <strong>lifetime access to all courses</strong>.",
-                `Your Mainframe (TSO) access and personalized exercise feedback are included until <strong>${formatLongDate(mainframeEndsAt)}</strong>.`,
+                `Your Mainframe (TSO) access is included until <strong>${formatLongDate(mainframeEndsAt)}</strong>.`,
                 ...(replacedSubscription
                     ? ["Your monthly subscription has been set to end at the close of your current billing period — you won't be charged again."]
                     : []),
@@ -818,7 +695,7 @@ export async function sendLifetimeMainframeEndedEmail(toEmail: string, studentNa
             html: renderStudentCtaEmail(
                 studentName,
                 [
-                    `We were unable to process your last Mainframe + Feedback payment, so your Mainframe (TSO) account and exercise feedback have been suspended. ${keepCourses}`,
+                    `We were unable to process your last Mainframe Access payment, so your Mainframe (TSO) account has been suspended. ${keepCourses}`,
                     "Please update your payment method or contact us so we can help — access will be restored as soon as the payment goes through.",
                 ],
                 "Go to Settings",
@@ -835,9 +712,9 @@ export async function sendLifetimeMainframeEndedEmail(toEmail: string, studentNa
             studentName,
             [
                 reason === "included_ended"
-                    ? `The Mainframe (TSO) access and personalized feedback included with your purchase have now ended. ${keepCourses}`
-                    : `Your Mainframe + Feedback subscription has now ended, along with your Mainframe (TSO) account. ${keepCourses}`,
-                "Want to keep practicing on the mainframe and getting your exercises reviewed? Upgrade to our Mainframe + Feedback plan at a special rate reserved for lifetime members.",
+                    ? `The Mainframe (TSO) access included with your purchase has now ended. ${keepCourses}`
+                    : `Your Mainframe Access subscription has now ended, along with your Mainframe (TSO) account. ${keepCourses}`,
+                "Want to keep practicing on the mainframe? Upgrade to our Mainframe Access plan at a special rate reserved for lifetime members.",
             ],
             "Upgrade",
             upgradeUrl

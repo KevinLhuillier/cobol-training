@@ -60,7 +60,7 @@ export function CancelSubscriptionButton({ isAddon = false }: CancelSubscription
                         <DialogDescription>
                             {isAddon ? (
                                 <>
-                                    Cancelling ends your Mainframe (TSO) access and personalized feedback. Your lifetime access to all courses stays yours,
+                                    Cancelling ends your Mainframe (TSO) access. Your lifetime access to all courses stays yours,
                                     and you can come back to this plan later.
                                 </>
                             ) : (
@@ -73,7 +73,7 @@ export function CancelSubscriptionButton({ isAddon = false }: CancelSubscription
                     </DialogHeader>
 
                     <p className="text-sm text-slate-500">
-                        {`If you cancel anyway, you'll keep ${isAddon ? "your Mainframe access and feedback" : "full access"} until the end of your current billing period — you won't be charged again after that.`}
+                        {`If you cancel anyway, you'll keep ${isAddon ? "your Mainframe access" : "full access"} until the end of your current billing period — you won't be charged again after that.`}
                     </p>
 
                     {error && <p className="mt-3 text-sm text-red-500 font-medium">{error}</p>}

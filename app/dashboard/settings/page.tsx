@@ -92,10 +92,10 @@ export default async function SettingsPage() {
                                 Cancellation scheduled
                             </div>
                             <p className="text-sm text-slate-500">
-                                Your {isAddon ? "Mainframe + Feedback plan" : "subscription"} will end
+                                Your {isAddon ? "Mainframe Access plan" : "subscription"} will end
                                 {formattedPeriodEnd ? ` on ${formattedPeriodEnd}` : " at the end of your current billing period"}.
                                 {isAddon
-                                    ? " You'll keep your Mainframe access and feedback until then, and your lifetime access to all courses stays yours."
+                                    ? " You'll keep your Mainframe access until then, and your lifetime access to all courses stays yours."
                                     : " You'll keep full access until then."}
                             </p>
                             {showLifetimeUpgrade && <SubscribeButton>Upgrade to Lifetime</SubscribeButton>}
@@ -115,7 +115,7 @@ export default async function SettingsPage() {
                             Lifetime access
                         </div>
                         <p className="text-sm text-slate-500">
-                            You have lifetime access to all courses. Mainframe (TSO) access and personalized feedback are included
+                            You have lifetime access to all courses. Mainframe (TSO) access is included
                             {formattedMainframeEnd ? ` until ${formattedMainframeEnd}` : " for a limited period"}.
                         </p>
                     </div>
@@ -125,8 +125,8 @@ export default async function SettingsPage() {
                             Lifetime access
                         </div>
                         <p className="text-sm text-slate-500">
-                            You have lifetime access to all courses. Your included Mainframe (TSO) access and personalized feedback have ended —
-                            you can add them back at a special rate reserved for lifetime members.
+                            You have lifetime access to all courses. Your included Mainframe (TSO) access has ended —
+                            you can add it back at a special rate reserved for lifetime members.
                         </p>
                         <SubscribeButton />
                     </div>

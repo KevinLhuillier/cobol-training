@@ -10,14 +10,9 @@ import type { LessonBlock } from "./types";
 
 interface LessonBlocksViewProps {
     blocks: LessonBlock[];
-    // Déverrouille l'affichage du contenu des blocs Solution — false par défaut car ce
-    // composant est aussi utilisé pour les leçons non-Exercise, qui n'en contiennent jamais.
-    isSolutionUnlocked?: boolean;
-    // Message affiché tant qu'un bloc Solution est verrouillé — cf. solution-block-view.tsx.
-    solutionLockedMessage?: string;
 }
 
-export function LessonBlocksView({ blocks, isSolutionUnlocked = false, solutionLockedMessage }: LessonBlocksViewProps) {
+export function LessonBlocksView({ blocks }: LessonBlocksViewProps) {
     return (
         <div className="space-y-6">
             {blocks.map((block) => {
@@ -56,14 +51,7 @@ export function LessonBlocksView({ blocks, isSolutionUnlocked = false, solutionL
                         if (block.data.files.length === 0) return null;
                         return <AttachmentsBlockView key={block.id} data={block.data} />;
                     case "solution":
-                        return (
-                            <SolutionBlockView
-                                key={block.id}
-                                data={block.data}
-                                isUnlocked={isSolutionUnlocked}
-                                {...(solutionLockedMessage ? { lockedMessage: solutionLockedMessage } : {})}
-                            />
-                        );
+                        return <SolutionBlockView key={block.id} data={block.data} />;
                     default:
                         return null;
                 }

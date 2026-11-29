@@ -103,7 +103,7 @@ export default async function SubscribePage({
                     </div>
                     {status === "LIFETIME" && mainframeEndsOn && (
                         <p className="mt-4 text-sm text-ui-muted text-center">
-                            Mainframe access and personalized feedback are included until {mainframeEndsOn}.
+                            Mainframe access is included until {mainframeEndsOn}.
                         </p>
                     )}
                 </div>

@@ -36,8 +36,7 @@ export default function PrivacyPage() {
                         authentication provider and stored only in hashed form; we cannot read it.
                     </li>
                     <li>
-                        <Strong>Learning activity:</Strong> your progress in courses, quiz answers, the exercises you
-                        submit, the feedback you receive, badges and coding challenge submissions.
+                        <Strong>Learning activity:</Strong> your progress in courses, quiz answers and badges.
                     </li>
                     <li>
                         <Strong>Messages:</Strong> the text and images you exchange with your instructor through the
@@ -105,7 +104,7 @@ export default function PrivacyPage() {
                 <p>We use your data for the following purposes, on the legal bases indicated:</p>
                 <LegalList>
                     <li>
-                        Create and manage your account, and deliver the courses, exercises, feedback, messaging and
+                        Create and manage your account, and deliver the courses, exercises, messaging and
                         mainframe access (performance of our contract with you).
                     </li>
                     <li>
@@ -150,7 +149,7 @@ export default function PrivacyPage() {
                     </li>
                     <li>
                         <Strong>Our team:</Strong> our instructors and administrators can access your account details,
-                        progress, submissions, messages and sign-in records in order to run the training, give feedback and
+                        progress, messages and sign-in records in order to run the training, answer your questions and
                         keep the Site secure.
                     </li>
                     <li>
