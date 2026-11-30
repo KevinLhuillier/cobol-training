@@ -50,10 +50,13 @@ for (const kind of Object.keys(IDX)) {
   const p = prices.find(x=>x.custom_data?.offer_kind===kind);
   if (!p) { console.log(`${kind}: no tagged Paddle price found — skipped`); continue; }
   const body = {
+    // Taxes comprises partout : sans ça, un prix en tax_mode "location" ajoute la taxe au montant
+    // affiché dans les pays où Paddle présente les prix hors taxe (ex. Canada : $25 -> $26.25).
+    tax_mode: "internal",
     unit_price: { amount: String(BASE_EUR[kind]*100), currency_code: "EUR" },
     unit_price_overrides: GROUPS.map(([,cur,countries,amounts])=>({ country_codes: countries, unit_price: { amount: String(amounts[IDX[kind]]*100), currency_code: cur } })),
   };
-  console.log(`\n${kind} (${p.id}) base ${p.unit_price.amount/100} ${p.unit_price.currency_code} -> ${BASE_EUR[kind]} EUR ; overrides ${p.unit_price_overrides.length} -> ${GROUPS.length}`);
+  console.log(`\n${kind} (${p.id}) tax_mode ${p.tax_mode} -> internal ; base ${p.unit_price.amount/100} ${p.unit_price.currency_code} -> ${BASE_EUR[kind]} EUR ; overrides ${p.unit_price_overrides.length} -> ${GROUPS.length}`);
   if (!APPLY) continue;
   const r = await fetch(`${BASE}/prices/${p.id}`,{method:"PATCH",headers:H,body:JSON.stringify(body)});
   const j = await r.json();
