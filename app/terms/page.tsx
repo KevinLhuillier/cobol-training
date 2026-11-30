@@ -14,14 +14,14 @@ export const metadata = {
 
 export default function TermsPage() {
     return (
-        <LegalPage title="Terms and Conditions" lastUpdated="November 29, 2026">
+        <LegalPage title="Terms and Conditions" lastUpdated="November 30, 2026">
             <LegalSection title="1. Introduction and Agreement to Terms">
                 <p>
                     Welcome to cobol-training.com (the &ldquo;Site&rdquo;). These Terms and Conditions
                     (&ldquo;Terms&rdquo;) govern your use of our website and the services, courses,
                     exercises, mainframe environments and content offered on it (collectively, the
-                    &ldquo;Services&rdquo;). The Site is owned and operated by Cobol Training
-                    (&ldquo;we,&rdquo; &ldquo;us,&rdquo; or &ldquo;our&rdquo;).
+                    &ldquo;Services&rdquo;). The Site is owned and operated by Kévin Lhuillier,
+                    trading as Cobol Training (&ldquo;we,&rdquo; &ldquo;us,&rdquo; or &ldquo;our&rdquo;).
                 </p>
                 <p>
                     By creating an account or using the Site and Services, you acknowledge that you have
@@ -103,7 +103,7 @@ export default function TermsPage() {
                         your access until then. If a payment fails, access to the Services is suspended
                         until the payment is resolved.
                     </li>
-                    <li>
+                    <li id="refunds" className="scroll-mt-24">
                         <Strong>Refunds:</Strong> we offer a full
                         refund within 14 days of purchase, provided you have not completed more than 20%
                         of the course content. To request a refund, contact us at <ContactLink />.
