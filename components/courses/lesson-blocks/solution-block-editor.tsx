@@ -117,7 +117,7 @@ export function SolutionBlockEditor({
                 </div>
 
                 <p className="text-xs text-slate-400">
-                    Only shown to students once their submission for this exercise is approved. Add any
+                    Shown to students collapsed, below the exercise: they open it whenever they want. Add any
                     component below to build the solution.
                 </p>
 

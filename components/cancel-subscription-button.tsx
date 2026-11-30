@@ -13,7 +13,7 @@ import {
     DialogFooter,
     DialogClose,
 } from "@/components/ui/dialog";
-import { cancelSubscription } from "@/app/actions/stripe";
+import { cancelSubscription } from "@/app/actions/billing";
 
 interface CancelSubscriptionButtonProps {
     /** Offre préférentielle mainframe + feedback : les modules restent acquis après l'annulation. */
@@ -60,20 +60,19 @@ export function CancelSubscriptionButton({ isAddon = false }: CancelSubscription
                         <DialogDescription>
                             {isAddon ? (
                                 <>
-                                    Cancelling ends your Mainframe (TSO) access and personalized feedback. Your lifetime access to all courses stays yours,
+                                    Cancelling ends your Mainframe (TSO) access. Your lifetime access to all courses stays yours,
                                     and you can come back to this plan later.
                                 </>
                             ) : (
                                 <>
-                                    Heads up: the price of this subscription is about to increase to{" "}
-                                    <span className="font-bold text-slate-700">€59/month</span>. Staying subscribed now locks in your current rate for as long as your subscription stays active.
+                                    Heads up: the price of this subscription is about to increase. Staying subscribed now locks in your current rate for as long as your subscription stays active.
                                 </>
                             )}
                         </DialogDescription>
                     </DialogHeader>
 
                     <p className="text-sm text-slate-500">
-                        {`If you cancel anyway, you'll keep ${isAddon ? "your Mainframe access and feedback" : "full access"} until the end of your current billing period — you won't be charged again after that.`}
+                        {`If you cancel anyway, you'll keep ${isAddon ? "your Mainframe access" : "full access"} until the end of your current billing period — you won't be charged again after that.`}
                     </p>
 
                     {error && <p className="mt-3 text-sm text-red-500 font-medium">{error}</p>}

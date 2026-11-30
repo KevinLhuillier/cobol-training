@@ -18,6 +18,11 @@ import {
 export const runtime = "nodejs";
 
 /**
+ * Webhook Stripe : ne sert plus qu'aux abonnements souscrits avant la bascule vers Paddle
+ * (renouvellements, impayés, annulations). Les nouveaux achats passent par /api/paddle/webhook.
+ */
+
+/**
  * Type d'offre porté par les metadata posées à la création du checkout (cf. createCheckoutSession).
  * Absent = abonnement standard : c'est le cas de toutes les souscriptions créées avant l'offre à vie.
  */
@@ -192,7 +197,7 @@ export async function POST(request: Request) {
 
             const { data: owner, error: fetchError } = await supabase
                 .from("users")
-                .select("id, email, name, subscription_status, stripe_subscription_id")
+                .select("id, email, name, subscription_status, stripe_subscription_id, paddle_subscription_id")
                 .eq("stripe_customer_id", customerId)
                 .maybeSingle();
 
@@ -200,6 +205,10 @@ export async function POST(request: Request) {
                 console.error("Failed to load user for subscription update:", fetchError);
                 break;
             }
+
+            // Profil passé à un abonnement Paddle : son ancien abonnement Stripe (arrêté par le webhook
+            // Paddle) ne pilote plus son statut.
+            if (owner.paddle_subscription_id) break;
 
             // Un évènement d'un ancien abonnement standard ne doit jamais modifier un profil passé à
             // l'offre à vie (et inversement) : ce serait écraser son statut par celui d'une autre offre.
@@ -272,12 +281,16 @@ export async function POST(request: Request) {
 
             const { data: owner, error: fetchError } = await supabase
                 .from("users")
-                .select("id, email, name, subscription_status")
+                .select("id, email, name, subscription_status, paddle_subscription_id")
                 .eq("stripe_customer_id", customerId)
                 .maybeSingle();
 
             if (fetchError) console.error("Failed to load user for subscription deletion:", fetchError);
             if (!owner) break;
+
+            // Profil passé à un abonnement Paddle : la fin de son ancien abonnement Stripe ne doit ni
+            // lui retirer l'accès ni bloquer son compte TSO.
+            if (owner.paddle_subscription_id) break;
 
             // Même garde que ci-dessus : la fin d'un ancien abonnement standard ne doit pas faire
             // perdre son statut à un utilisateur de l'offre à vie (ni l'inverse).

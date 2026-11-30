@@ -21,6 +21,10 @@ export function SiteFooter({ className, variant = "light" }: { className?: strin
             <Link href="/privacy" className={cn("font-medium hover:underline", isDark ? "hover:text-white" : "hover:text-slate-900")}>
                 Privacy Policy
             </Link>
+            <span aria-hidden="true" className="mx-2">&middot;</span>
+            <Link href="/terms#refunds" className={cn("font-medium hover:underline", isDark ? "hover:text-white" : "hover:text-slate-900")}>
+                Refund Policy
+            </Link>
         </footer>
     );
 }

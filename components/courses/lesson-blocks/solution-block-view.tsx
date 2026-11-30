@@ -1,32 +1,15 @@
-import { Lightbulb, Lock } from "lucide-react";
+import { Lightbulb } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { LessonBlocksView } from "./lesson-blocks-view";
 import type { SolutionBlockData } from "./types";
 
 interface SolutionBlockViewProps {
     data: SolutionBlockData;
-    // Solution visible uniquement une fois déverrouillée : exercice approuvé
-    // (lesson_progress.exercise_status === "APPROVED", cf. app/dashboard/courses/[courseId]/page.tsx).
-    isUnlocked: boolean;
-    // Message affiché tant que la solution est verrouillée, adapté au contexte par l'appelant.
-    lockedMessage?: string;
 }
 
-export function SolutionBlockView({
-    data,
-    isUnlocked,
-    lockedMessage = "The solution will be available once your submission for this exercise is approved.",
-}: SolutionBlockViewProps) {
+/** Solution d'un exercice, repliée par défaut : l'élève l'ouvre quand il le souhaite. */
+export function SolutionBlockView({ data }: SolutionBlockViewProps) {
     const title = data.title?.trim() || "Show solution";
-
-    if (!isUnlocked) {
-        return (
-            <div className="flex items-center gap-3 rounded-xl border border-dashed border-ui-line bg-slate-50 p-4 text-slate-400">
-                <Lock className="h-4 w-4 shrink-0" />
-                <p className="text-sm">{lockedMessage}</p>
-            </div>
-        );
-    }
 
     return (
         // @ts-expect-error - Contournement conflit type Radix/React 19
@@ -40,7 +23,7 @@ export function SolutionBlockView({
                 </AccordionTrigger>
                 <AccordionContent className="pb-4">
                     {data.blocks.length > 0 ? (
-                        <LessonBlocksView blocks={data.blocks} isSolutionUnlocked={isUnlocked} solutionLockedMessage={lockedMessage} />
+                        <LessonBlocksView blocks={data.blocks} />
                     ) : (
                         <p className="text-sm italic text-slate-400">No solution content yet.</p>
                     )}

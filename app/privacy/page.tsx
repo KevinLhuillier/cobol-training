@@ -14,10 +14,10 @@ export const metadata = {
 
 export default function PrivacyPage() {
     return (
-        <LegalPage title="Privacy Policy" lastUpdated="September 21, 2026">
+        <LegalPage title="Privacy Policy" lastUpdated="November 30, 2026">
             <LegalSection title="1. Who We Are">
                 <p>
-                    This Privacy Policy explains how Cobol Training (&ldquo;we,&rdquo; &ldquo;us,&rdquo; or
+                    This Privacy Policy explains how Kévin Lhuillier, trading as Cobol Training (&ldquo;we,&rdquo; &ldquo;us,&rdquo; or
                     &ldquo;our&rdquo;), the operator of cobol-training.com (the &ldquo;Site&rdquo;), collects, uses and
                     shares your personal data when you visit the Site or use our courses and services (the
                     &ldquo;Services&rdquo;). We are the data controller for the data described below and act in line with
@@ -36,8 +36,7 @@ export default function PrivacyPage() {
                         authentication provider and stored only in hashed form; we cannot read it.
                     </li>
                     <li>
-                        <Strong>Learning activity:</Strong> your progress in courses, quiz answers, the exercises you
-                        submit, the feedback you receive, badges and coding challenge submissions.
+                        <Strong>Learning activity:</Strong> your progress in courses, quiz answers and badges.
                     </li>
                     <li>
                         <Strong>Messages:</Strong> the text and images you exchange with your instructor through the
@@ -45,8 +44,12 @@ export default function PrivacyPage() {
                     </li>
                     <li>
                         <Strong>Payments:</Strong> when you buy a plan, you enter your billing address and payment details
-                        on the checkout page of our payment provider, Stripe. We do not receive or store your card number;
-                        we keep only references to your Stripe customer and subscription, and the status of your plan.
+                        on the checkout of our reseller, Paddle.com, which is the Merchant of Record for our orders. For
+                        payment, tax and invoicing purposes Paddle processes this data as an independent controller, under
+                        its own <InlineLink href="https://www.paddle.com/legal/privacy">privacy policy</InlineLink>. We do not
+                        receive or store your card number; we keep only references to your Paddle customer and subscription,
+                        and the status of your plan. Subscriptions started before our move to Paddle remain billed by our
+                        previous payment provider, Stripe, for which we keep the same kind of references.
                     </li>
                     <li>
                         <Strong>Mainframe access:</Strong> the Mainframe (TSO) credentials we assign to you so you can
@@ -86,7 +89,7 @@ export default function PrivacyPage() {
                         which runs a short check to tell humans from bots.
                     </li>
                     <li>
-                        <Strong>Third-party services:</Strong> Stripe&apos;s checkout page, and video players embedded in
+                        <Strong>Third-party services:</Strong> Paddle&apos;s checkout, and video players embedded in
                         lessons (such as YouTube or Vimeo), may set their own cookies when you use them, under their own
                         privacy policies.
                     </li>
@@ -101,7 +104,7 @@ export default function PrivacyPage() {
                 <p>We use your data for the following purposes, on the legal bases indicated:</p>
                 <LegalList>
                     <li>
-                        Create and manage your account, and deliver the courses, exercises, feedback, messaging and
+                        Create and manage your account, and deliver the courses, exercises, messaging and
                         mainframe access (performance of our contract with you).
                     </li>
                     <li>
@@ -137,7 +140,7 @@ export default function PrivacyPage() {
                 <LegalList>
                     <li>
                         <Strong>Service providers (processors):</Strong> Supabase (database, authentication, file storage
-                        and real-time messaging), Vercel (hosting), Stripe (payments, billing and tax calculation), Resend
+                        and real-time messaging), Vercel (hosting), Stripe (billing of subscriptions started before our move to Paddle), Resend
                         (sending emails and managing our contact list) and Cloudflare (bot protection).
                     </li>
                     <li>
@@ -146,7 +149,7 @@ export default function PrivacyPage() {
                     </li>
                     <li>
                         <Strong>Our team:</Strong> our instructors and administrators can access your account details,
-                        progress, submissions, messages and sign-in records in order to run the training, give feedback and
+                        progress, messages and sign-in records in order to run the training, answer your questions and
                         keep the Site secure.
                     </li>
                     <li>
@@ -163,7 +166,7 @@ export default function PrivacyPage() {
                 <p>
                     We keep your account data, learning activity, messages and sign-in records for as long as your account
                     exists. When your account is deleted, this data is deleted with it. Billing and accounting records are
-                    kept for the period required by law, and are also held by Stripe. Newsletter data is kept until you
+                    kept for the period required by law, and are also held by Paddle (or Stripe, for earlier subscriptions). Newsletter data is kept until you
                     unsubscribe.
                 </p>
             </LegalSection>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Lock, Dumbbell, Settings, LayoutGrid, MessageCircle, FolderKanban } from "lucide-react";
+import { Lock, Settings, LayoutGrid, MessageCircle, FolderKanban } from "lucide-react";
 import LogoutButton from "@/components/LogoutButton";
 import { LogoCtIcon } from "@/components/logo-ct-icon";
 import { SubscriptionStatus } from "@/components/subscription-status";
@@ -70,7 +70,6 @@ export default function Sidebar({ userId = null, isAdmin = false, subscriptionSt
             // (layout vs. page).
             id: "onboarding-messages-anchor",
         },
-        ...(isAdmin ? [{ icon: Dumbbell, label: "Exercises", href: "/dashboard/review", badge: 0 }] : []),
         ...(isAdmin ? [{ icon: Lock, label: "Admin", href: "/dashboard/admin", badge: 0 }] : []),
         { icon: Settings, label: "Settings", href: "/dashboard/settings", badge: 0 },
     ];

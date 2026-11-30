@@ -22,7 +22,7 @@ export function SubscriptionStatus({ subscriptionStatus, trialDaysLeft, mainfram
                 </div>
                 <p className="flex items-start gap-2 px-1 text-xs text-slate-500 leading-snug">
                     <Clock className="h-3.5 w-3.5 text-slate-400 shrink-0 mt-0.5" />
-                    Mainframe &amp; feedback included — {mainframeDaysLeft} day{mainframeDaysLeft > 1 ? "s" : ""} left.
+                    Mainframe access included — {mainframeDaysLeft} day{mainframeDaysLeft > 1 ? "s" : ""} left.
                 </p>
             </div>
         );
@@ -52,7 +52,7 @@ export function SubscriptionStatus({ subscriptionStatus, trialDaysLeft, mainfram
                 <div className="px-3 py-3 rounded-lg bg-ui-page border border-ui-line space-y-2">
                     <p className="flex items-start gap-2 text-xs text-slate-500 leading-snug">
                         <Check className="h-3.5 w-3.5 text-slate-400 shrink-0 mt-0.5" />
-                        Add Mainframe access and personalized feedback at a special rate for lifetime members.
+                        Add Mainframe access at a special rate for lifetime members.
                     </p>
                     <p className="flex items-start gap-2 text-xs text-slate-500 leading-snug">
                         <Mail className="h-3.5 w-3.5 text-slate-400 shrink-0 mt-0.5" />

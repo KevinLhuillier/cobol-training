@@ -14,14 +14,14 @@ export const metadata = {
 
 export default function TermsPage() {
     return (
-        <LegalPage title="Terms and Conditions" lastUpdated="September 21, 2026">
+        <LegalPage title="Terms and Conditions" lastUpdated="November 30, 2026">
             <LegalSection title="1. Introduction and Agreement to Terms">
                 <p>
                     Welcome to cobol-training.com (the &ldquo;Site&rdquo;). These Terms and Conditions
                     (&ldquo;Terms&rdquo;) govern your use of our website and the services, courses,
                     exercises, mainframe environments and content offered on it (collectively, the
-                    &ldquo;Services&rdquo;). The Site is owned and operated by Cobol Training
-                    (&ldquo;we,&rdquo; &ldquo;us,&rdquo; or &ldquo;our&rdquo;).
+                    &ldquo;Services&rdquo;). The Site is owned and operated by Kévin Lhuillier,
+                    trading as Cobol Training (&ldquo;we,&rdquo; &ldquo;us,&rdquo; or &ldquo;our&rdquo;).
                 </p>
                 <p>
                     By creating an account or using the Site and Services, you acknowledge that you have
@@ -57,15 +57,37 @@ export default function TermsPage() {
                         <Strong>Offers:</Strong> the Services are
                         sold as a monthly subscription, or as a one-time &ldquo;Lifetime&rdquo; purchase
                         that gives you permanent access to the course modules. A Lifetime purchase
-                        includes Mainframe (TSO) access and personalized exercise feedback for a limited
-                        period only, as stated on the offer at the time of purchase; afterwards, these
-                        can be continued through the separate Mainframe + Feedback subscription. Access
-                        to the course modules is not withdrawn when that period ends.
+                        includes Mainframe (TSO) access for a limited period only, as stated on the
+                        offer at the time of purchase; afterwards, it can be continued through the
+                        separate Mainframe Access subscription. Access to the course modules is not
+                        withdrawn when that period ends.
                     </li>
                     <li>
-                        <Strong>Payments:</Strong> fees are due
-                        as presented at the time of purchase. Payments are processed securely by our
-                        third-party payment provider, Stripe; we never see or store your card details.
+                        <Strong>Self-paced learning:</Strong> the courses
+                        are self-paced online training. Support is limited to answering your questions
+                        about the course content and your mainframe access; it does not include
+                        individual tutoring, live sessions or personalized review of your work.
+                    </li>
+                    <li>
+                        <Strong>Reseller and payments:</Strong> our
+                        order process is conducted by our online reseller Paddle.com. Paddle.com is the
+                        Merchant of Record for all our orders: it processes your payment, calculates and
+                        collects any applicable taxes (such as VAT, GST or sales tax) based on your
+                        location, issues your receipt or invoice, and handles customer service inquiries
+                        and returns related to payment. Paddle&apos;s{" "}
+                        <InlineLink href="https://www.paddle.com/legal/checkout-buyer-terms">Buyer Terms</InlineLink>{" "}
+                        also apply to your purchase. We never see or store your card details.
+                    </li>
+                    <li>
+                        <Strong>Local prices:</Strong> prices may be
+                        shown in your local currency and may differ from one country to another. The
+                        price that applies is the one displayed at checkout for your country.
+                    </li>
+                    <li>
+                        <Strong>Subscriptions purchased before the move to Paddle:</Strong>{" "}
+                        subscriptions started before we moved our checkout to Paddle continue to be billed
+                        by our previous payment provider, Stripe, under the terms in force when you
+                        subscribed, until they are cancelled.
                     </li>
                     <li>
                         <Strong>Pricing:</Strong> we may change
@@ -81,12 +103,13 @@ export default function TermsPage() {
                         your access until then. If a payment fails, access to the Services is suspended
                         until the payment is resolved.
                     </li>
-                    <li>
+                    <li id="refunds" className="scroll-mt-24">
                         <Strong>Refunds:</Strong> we offer a full
                         refund within 14 days of purchase, provided you have not completed more than 20%
-                        of the course content. To request a refund, contact us at <ContactLink />. This
-                        does not affect any mandatory consumer rights you may have under the law that
-                        applies to you.
+                        of the course content. To request a refund, contact us at <ContactLink />.
+                        Refunds are issued through our reseller, Paddle, which may also grant a refund
+                        under its own Buyer Terms. This does not affect any mandatory consumer rights you
+                        may have under the law that applies to you.
                     </li>
                 </LegalList>
             </LegalSection>
@@ -110,8 +133,8 @@ export default function TermsPage() {
                     <li>Share your account credentials, or your mainframe (TSO) credentials, with anyone else.</li>
                 </LegalList>
                 <p>
-                    You keep ownership of the solutions and code you submit for correction. By submitting
-                    them, you allow us to use them solely to review your work and provide feedback.
+                    You keep ownership of the code you write and of what you share with us in messages. By sharing
+                    it, you allow us to use it solely to answer your questions.
                 </p>
             </LegalSection>
 

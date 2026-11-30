@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Tag } from "lucide-react";
+import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { createClient } from "@/utils/supabase/server";
 import { CheckoutButton } from "@/components/checkout-button";
+import { LocalizedOfferPrice, LocalizedPriceText } from "@/components/localized-offer-price";
 import {
     DEFAULT_SUBSCRIPTION_OFFER,
-    formatOfferPrice,
     getAddonRenewalPrice,
     getPurchasableOffers,
     type OfferKind,
@@ -13,13 +13,8 @@ import {
 } from "@/utils/offers";
 import { getEffectiveStatus } from "@/utils/subscription";
 
-export default async function SubscribePage({
-    searchParams,
-}: {
-    searchParams: Promise<{ promo?: string }>;
-}) {
+export default async function SubscribePage() {
     const supabase = await createClient();
-    const { promo: promoCode } = await searchParams;
 
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return redirect("/auth/login");
@@ -27,12 +22,12 @@ export default async function SubscribePage({
     const [{ data: profile }, { data: offerRows }] = await Promise.all([
         supabase
             .from("users")
-            .select("subscription_status, trial_discount_code, trial_discount_expires_at, mainframe_ends_at")
+            .select("subscription_status, mainframe_ends_at")
             .eq("id", user.id)
             .single(),
         supabase
             .from("offer_settings")
-            .select("kind, title, price_cents, original_price_cents, features, stripe_price_id, mainframe_months"),
+            .select("kind, title, price_cents, original_price_cents, features, paddle_price_id, mainframe_months"),
     ]);
 
     const status = getEffectiveStatus({
@@ -43,27 +38,14 @@ export default async function SubscribePage({
     const offersByKind = new Map<OfferKind, OfferRow>(((offerRows as OfferRow[] | null) ?? []).map((row) => [row.kind, row]));
 
     // Tarif préférentiel rappelé sur la carte de l'offre à vie. Lu directement sur l'offre
-    // "Mainframe + Feedback" (source unique : ce que voit l'acheteur ici est exactement ce qu'il
+    // Mainframe Access (source unique : ce que voit l'acheteur ici est exactement ce qu'il
     // paiera plus tard). Omis tant que cette offre n'est pas configurée/achetable.
     const addonOffer = offersByKind.get("LIFETIME_ADDON");
     const addonRenewalPrice = getAddonRenewalPrice(addonOffer);
 
-    // Une offre sans prix Stripe (offre à vie / préférentielle pas encore configurées par l'admin)
-    // n'est pas encore achetable : on ne l'affiche pas. L'abonnement standard garde son texte par
-    // défaut si sa ligne est introuvable, comme avant l'introduction des autres offres.
-    const visibleKinds = getPurchasableOffers(status).filter(
-        (kind) => kind === "SUBSCRIPTION" || !!offersByKind.get(kind)?.stripe_price_id
-    );
-
-    // On ne fait confiance au code de l'URL que s'il correspond au code -20%/48h qu'on a nous-même
-    // généré pour cet utilisateur et qu'il n'est pas expiré — Stripe revalidera de toute façon au
-    // checkout, mais ça évite d'afficher un bandeau "remise appliquée" trompeur sur un vieux lien.
-    const isPromoValid = !!(
-        promoCode &&
-        profile?.trial_discount_code === promoCode &&
-        profile.trial_discount_expires_at &&
-        new Date(profile.trial_discount_expires_at) > new Date()
-    );
+    // Une offre sans prix Paddle (pas encore configurée par l'admin) n'est pas achetable : on ne
+    // l'affiche pas, sinon son bouton mènerait à une erreur au checkout.
+    const visibleKinds = getPurchasableOffers(status).filter((kind) => !!offersByKind.get(kind)?.paddle_price_id);
 
     const mainframeEndsOn = profile?.mainframe_ends_at
         ? new Date(profile.mainframe_ends_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })
@@ -87,7 +69,7 @@ export default async function SubscribePage({
                     Back to dashboard
                 </Link>
                 <h1 className="text-2xl md:text-[26px] font-bold text-slate-900 tracking-tight">Choose your plan</h1>
-                <p className="mt-1 text-sm text-ui-muted">Unlock every module, the mainframe and personal feedback.</p>
+                <p className="mt-1 text-sm text-ui-muted">Unlock every module and practice on a real mainframe.</p>
             </div>
 
             {visibleKinds.length === 0 ? (
@@ -97,14 +79,14 @@ export default async function SubscribePage({
                         {status === "LIFETIME"
                             ? "You have lifetime access"
                             : status === "LIFETIME_ADDON"
-                                ? "Your Mainframe + Feedback plan is active"
+                                ? "Your Mainframe Access plan is active"
                                 : status === "LIFETIME_EXPIRED"
                                     ? "You have lifetime access to all modules"
                                     : "You're already subscribed"}
                     </div>
                     {status === "LIFETIME" && mainframeEndsOn && (
                         <p className="mt-4 text-sm text-ui-muted text-center">
-                            Mainframe access and personalized feedback are included until {mainframeEndsOn}.
+                            Mainframe access is included until {mainframeEndsOn}.
                         </p>
                     )}
                 </div>
@@ -125,11 +107,6 @@ export default async function SubscribePage({
                         const title = offer?.title || (isSubscription ? DEFAULT_SUBSCRIPTION_OFFER.title : "");
                         const priceCents = offer?.price_cents ?? DEFAULT_SUBSCRIPTION_OFFER.priceCents;
                         const features = offer?.features?.length ? offer.features : isSubscription ? DEFAULT_SUBSCRIPTION_OFFER.features : [];
-                        // Le prix barré n'a de sens que s'il est supérieur au prix affiché.
-                        const originalPriceCents = offer?.original_price_cents;
-                        const originalPrice =
-                            originalPriceCents != null && originalPriceCents > priceCents ? formatOfferPrice(originalPriceCents) : null;
-                        const showPromo = isPromoValid && isSubscription;
                         const checkColor = isLifetimeFamily ? "text-violet-600" : "text-emerald-600";
 
                         return (
@@ -152,12 +129,13 @@ export default async function SubscribePage({
                                 </div>
 
                                 <p className="flex items-baseline gap-2">
-                                    {originalPrice && (
-                                        <span className="text-lg font-semibold text-slate-400 line-through">
-                                            <span className="sr-only">Original price: </span>€{originalPrice}
-                                        </span>
-                                    )}
-                                    <span className="text-[40px] leading-none font-bold text-slate-900 tracking-tight">€{formatOfferPrice(priceCents)}</span>
+                                    <LocalizedOfferPrice
+                                        priceId={offer?.paddle_price_id ?? null}
+                                        priceCents={priceCents}
+                                        originalPriceCents={offer?.original_price_cents ?? null}
+                                        originalClassName="text-lg font-semibold text-slate-400 line-through"
+                                        priceClassName="text-[40px] leading-none font-bold text-slate-900 tracking-tight"
+                                    />
                                     <span className="text-sm text-ui-muted">{kind === "LIFETIME" ? "one-time" : "/ month"}</span>
                                 </p>
 
@@ -167,10 +145,10 @@ export default async function SubscribePage({
                                             <CheckCircle2 className={`h-4 w-4 shrink-0 mt-0.5 ${checkColor}`} />
                                             <span className="text-sm font-semibold text-slate-900">
                                                 {offer.mainframe_months} month{offer.mainframe_months > 1 ? "s" : ""}{" "}
-                                                of Mainframe access &amp; feedback on exercises
+                                                of Mainframe access
                                                 {addonRenewalPrice && (
                                                     <span className="font-normal text-ui-muted">
-                                                        {" "}(then preferential rate of €{addonRenewalPrice}/month on renewal)
+                                                        {" "}(then preferential rate of <LocalizedPriceText {...addonRenewalPrice} />/month on renewal)
                                                     </span>
                                                 )}
                                             </span>
@@ -185,21 +163,13 @@ export default async function SubscribePage({
                                 </ul>
 
                                 <div className="mt-auto pt-1">
-                                    {showPromo && (
-                                        <div className="flex items-center gap-2 px-3 py-2.5 mb-3 rounded-lg bg-emerald-50 text-emerald-800 text-sm font-semibold justify-center">
-                                            <Tag className="h-4 w-4 shrink-0" />
-                                            20% discount applied at checkout
-                                        </div>
-                                    )}
-
                                     <CheckoutButton
                                         className={`w-full justify-center h-[46px] text-[15px] font-semibold ${
                                             isLifetimeFamily ? "bg-violet-600 hover:bg-violet-700" : ""
                                         }`}
                                         offerKind={kind}
-                                        promoCode={showPromo ? promoCode : undefined}
                                     >
-                                        {kind === "SUBSCRIPTION" ? "Subscribe" : kind === "LIFETIME" ? "Get lifetime access" : "Add Mainframe + Feedback"}
+                                        {kind === "SUBSCRIPTION" ? "Subscribe" : kind === "LIFETIME" ? "Get lifetime access" : "Add Mainframe Access"}
                                     </CheckoutButton>
                                 </div>
                             </div>
@@ -207,7 +177,7 @@ export default async function SubscribePage({
                     })}
                 </div>
                 <p className="text-center text-[13px] text-ui-muted">
-                    Secure payment with Stripe. Cancel your subscription anytime from Settings.
+                    Secure checkout by Paddle, our reseller. Taxes are calculated for your country. Cancel your subscription anytime from Settings.
                 </p>
                 </>
             )}

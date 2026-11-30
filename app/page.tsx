@@ -11,12 +11,13 @@ import {
 import { LogoCtIcon } from "@/components/logo-ct-icon";
 import { SiteFooter } from "@/components/site-footer";
 import { Badge } from "@/components/ui/badge";
+import { LocalizedOfferPrice, LocalizedPriceText } from "@/components/localized-offer-price";
 import { WorkspaceShowcase } from "@/components/workspace-showcase";
 import { createClient } from "@/utils/supabase/server";
 import {
     DEFAULT_SUBSCRIPTION_OFFER,
-    formatOfferPrice,
     getAddonRenewalPrice,
+    type AddonRenewalPrice,
     type OfferKind,
     type OfferRow,
 } from "@/utils/offers";
@@ -39,7 +40,7 @@ const FEATURES = [
     {
         icon: MessagesSquare,
         title: "Trainer Support",
-        text: "Ask questions anytime, get personalized feedback anytime.",
+        text: "Stuck on a lesson? Ask the trainer your questions about the course content.",
     },
 ];
 
@@ -206,6 +207,7 @@ function CodeWindow({
 function PricingCard({
     kind,
     title,
+    paddlePriceId,
     priceCents,
     originalPriceCents,
     features,
@@ -214,16 +216,14 @@ function PricingCard({
 }: {
     kind: OfferKind;
     title: string;
+    paddlePriceId: string | null;
     priceCents: number;
     originalPriceCents: number | null;
     features: string[];
     mainframeMonths: number | null;
-    /** Tarif mensuel préférentiel Mainframe + Feedback (offre à vie uniquement), déjà formaté. */
-    addonRenewalPrice: string | null;
+    /** Tarif mensuel préférentiel Mainframe Access (offre à vie uniquement). */
+    addonRenewalPrice: AddonRenewalPrice | null;
 }) {
-    // Le prix barré n'a de sens que s'il est supérieur au prix affiché.
-    const originalPrice = originalPriceCents != null && originalPriceCents > priceCents ? formatOfferPrice(originalPriceCents) : null;
-
     return (
         <div className="bg-white rounded-[2rem] shadow-md border border-slate-200 overflow-hidden flex flex-col">
             <div className="bg-brand-navy p-8 text-center">
@@ -232,12 +232,13 @@ function PricingCard({
                 </div>
                 <h3 className="text-xl font-extrabold text-white">{title}</h3>
                 <div className="mt-4 flex items-end justify-center gap-1">
-                    {originalPrice && (
-                        <span className="text-xl font-bold text-slate-500 line-through decoration-2 mb-1 mr-2">
-                            <span className="sr-only">Original price: </span>€{originalPrice}
-                        </span>
-                    )}
-                    <span className="text-4xl font-extrabold text-white">€{formatOfferPrice(priceCents)}</span>
+                    <LocalizedOfferPrice
+                        priceId={paddlePriceId}
+                        priceCents={priceCents}
+                        originalPriceCents={originalPriceCents}
+                        originalClassName="text-xl font-bold text-slate-500 line-through decoration-2 mb-1 mr-2"
+                        priceClassName="text-4xl font-extrabold text-white"
+                    />
                     <span className="text-sm font-semibold text-slate-400 mb-1">{kind === "LIFETIME" ? " one-time" : " / month"}</span>
                 </div>
             </div>
@@ -249,10 +250,10 @@ function PricingCard({
                             <CheckCircle2 className="h-5 w-5 text-emerald-500 shrink-0 mt-0.5" />
                             <span className="text-sm font-bold text-slate-900">
                                 {mainframeMonths} month{mainframeMonths > 1 ? "s" : ""}{" "}
-                                of Mainframe access &amp; feedback on exercises
+                                of Mainframe access
                                 {addonRenewalPrice && (
                                     <span className="font-medium text-slate-500">
-                                        {" "}(then preferential rate of €{addonRenewalPrice}/month on renewal)
+                                        {" "}(then preferential rate of <LocalizedPriceText {...addonRenewalPrice} />/month on renewal)
                                     </span>
                                 )}
                             </span>
@@ -286,7 +287,7 @@ export default async function HomePage() {
             supabase.auth.getUser(),
             supabase
                 .from("offer_settings")
-                .select("kind, title, price_cents, original_price_cents, features, stripe_price_id, mainframe_months"),
+                .select("kind, title, price_cents, original_price_cents, features, paddle_price_id, mainframe_months"),
         ]);
         isLoggedIn = !!userData.user;
         offerRows = (offers as OfferRow[] | null) ?? [];
@@ -295,15 +296,16 @@ export default async function HomePage() {
     }
 
     const subscription = offerRows.find((offer) => offer.kind === "SUBSCRIPTION");
-    // L'offre à vie n'est proposée que si l'admin l'a rendue achetable (prix Stripe renseigné),
+    // L'offre à vie n'est proposée que si l'admin l'a rendue achetable (prix Paddle renseigné),
     // comme sur /dashboard/subscribe.
-    const lifetime = offerRows.find((offer) => offer.kind === "LIFETIME" && !!offer.stripe_price_id);
+    const lifetime = offerRows.find((offer) => offer.kind === "LIFETIME" && !!offer.paddle_price_id);
     const addonRenewalPrice = getAddonRenewalPrice(offerRows.find((offer) => offer.kind === "LIFETIME_ADDON"));
 
     const cards = [
         {
             kind: "SUBSCRIPTION" as const,
             title: subscription?.title || DEFAULT_SUBSCRIPTION_OFFER.title,
+            paddlePriceId: subscription?.paddle_price_id ?? null,
             priceCents: subscription?.price_cents ?? DEFAULT_SUBSCRIPTION_OFFER.priceCents,
             originalPriceCents: subscription?.original_price_cents ?? null,
             features: subscription?.features?.length ? subscription.features : DEFAULT_SUBSCRIPTION_OFFER.features,
@@ -315,6 +317,7 @@ export default async function HomePage() {
                   {
                       kind: "LIFETIME" as const,
                       title: lifetime.title,
+                      paddlePriceId: lifetime.paddle_price_id,
                       priceCents: lifetime.price_cents,
                       originalPriceCents: lifetime.original_price_cents,
                       features: lifetime.features ?? [],
