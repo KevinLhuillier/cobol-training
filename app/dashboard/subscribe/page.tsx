@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Tag } from "lucide-react";
+import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { createClient } from "@/utils/supabase/server";
 import { CheckoutButton } from "@/components/checkout-button";
 import { LocalizedOfferPrice, LocalizedPriceText } from "@/components/localized-offer-price";
@@ -12,15 +12,9 @@ import {
     type OfferRow,
 } from "@/utils/offers";
 import { getEffectiveStatus } from "@/utils/subscription";
-import { isPaddleTrialDiscountCode } from "@/utils/paddle-trial-discount";
 
-export default async function SubscribePage({
-    searchParams,
-}: {
-    searchParams: Promise<{ promo?: string }>;
-}) {
+export default async function SubscribePage() {
     const supabase = await createClient();
-    const { promo: promoCode } = await searchParams;
 
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return redirect("/auth/login");
@@ -28,7 +22,7 @@ export default async function SubscribePage({
     const [{ data: profile }, { data: offerRows }] = await Promise.all([
         supabase
             .from("users")
-            .select("subscription_status, trial_discount_code, trial_discount_expires_at, mainframe_ends_at")
+            .select("subscription_status, mainframe_ends_at")
             .eq("id", user.id)
             .single(),
         supabase
@@ -52,17 +46,6 @@ export default async function SubscribePage({
     // Une offre sans prix Paddle (pas encore configurée par l'admin) n'est pas achetable : on ne
     // l'affiche pas, sinon son bouton mènerait à une erreur au checkout.
     const visibleKinds = getPurchasableOffers(status).filter((kind) => !!offersByKind.get(kind)?.paddle_price_id);
-
-    // On ne fait confiance au code de l'URL que s'il correspond au code -20%/48h qu'on a nous-même
-    // généré pour cet utilisateur et qu'il n'est pas expiré — Paddle revalidera de toute façon au
-    // checkout, mais ça évite d'afficher un bandeau "remise appliquée" trompeur sur un vieux lien.
-    // Les anciens codes Stripe (générés avant la bascule) ne sont pas reconnus par Paddle.
-    const isPromoValid = !!(
-        isPaddleTrialDiscountCode(promoCode) &&
-        profile?.trial_discount_code === promoCode &&
-        profile.trial_discount_expires_at &&
-        new Date(profile.trial_discount_expires_at) > new Date()
-    );
 
     const mainframeEndsOn = profile?.mainframe_ends_at
         ? new Date(profile.mainframe_ends_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })
@@ -124,7 +107,6 @@ export default async function SubscribePage({
                         const title = offer?.title || (isSubscription ? DEFAULT_SUBSCRIPTION_OFFER.title : "");
                         const priceCents = offer?.price_cents ?? DEFAULT_SUBSCRIPTION_OFFER.priceCents;
                         const features = offer?.features?.length ? offer.features : isSubscription ? DEFAULT_SUBSCRIPTION_OFFER.features : [];
-                        const showPromo = isPromoValid && isSubscription;
                         const checkColor = isLifetimeFamily ? "text-violet-600" : "text-emerald-600";
 
                         return (
@@ -181,19 +163,11 @@ export default async function SubscribePage({
                                 </ul>
 
                                 <div className="mt-auto pt-1">
-                                    {showPromo && (
-                                        <div className="flex items-center gap-2 px-3 py-2.5 mb-3 rounded-lg bg-emerald-50 text-emerald-800 text-sm font-semibold justify-center">
-                                            <Tag className="h-4 w-4 shrink-0" />
-                                            20% discount applied at checkout
-                                        </div>
-                                    )}
-
                                     <CheckoutButton
                                         className={`w-full justify-center h-[46px] text-[15px] font-semibold ${
                                             isLifetimeFamily ? "bg-violet-600 hover:bg-violet-700" : ""
                                         }`}
                                         offerKind={kind}
-                                        promoCode={showPromo ? promoCode : undefined}
                                     >
                                         {kind === "SUBSCRIPTION" ? "Subscribe" : kind === "LIFETIME" ? "Get lifetime access" : "Add Mainframe Access"}
                                     </CheckoutButton>

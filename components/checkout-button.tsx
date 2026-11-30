@@ -7,16 +7,14 @@ interface CheckoutButtonProps {
     className?: string;
     children?: React.ReactNode;
     offerKind?: OfferKind;
-    promoCode?: string;
 }
 
 /**
  * Mène au paiement de l'offre, sur la page de checkout intégré /dashboard/checkout (contrairement à
  * SubscribeButton, qui redirige vers la page de présentation des offres /dashboard/subscribe).
  */
-export function CheckoutButton({ className, children, offerKind = "SUBSCRIPTION", promoCode }: CheckoutButtonProps) {
+export function CheckoutButton({ className, children, offerKind = "SUBSCRIPTION" }: CheckoutButtonProps) {
     const params = new URLSearchParams({ offer: offerKind });
-    if (promoCode) params.set("promo", promoCode);
 
     return (
         <Link

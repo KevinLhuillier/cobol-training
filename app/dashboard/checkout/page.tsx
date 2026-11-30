@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Tag } from "lucide-react";
+import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { createClient } from "@/utils/supabase/server";
 import { InlineCheckout } from "@/components/inline-checkout";
 import { DEFAULT_SUBSCRIPTION_OFFER, getPurchasableOffers, type OfferKind, type OfferRow } from "@/utils/offers";
 import { getEffectiveStatus } from "@/utils/subscription";
-import { isPaddleTrialDiscountCode } from "@/utils/paddle-trial-discount";
 
 export const metadata = { title: "Checkout" };
 
@@ -25,9 +24,9 @@ const EYEBROW: Record<OfferKind, string> = {
 export default async function CheckoutPage({
     searchParams,
 }: {
-    searchParams: Promise<{ offer?: string; promo?: string }>;
+    searchParams: Promise<{ offer?: string }>;
 }) {
-    const { offer: offerParam, promo: promoCode } = await searchParams;
+    const { offer: offerParam } = await searchParams;
     const offerKind = OFFER_KINDS.find((kind) => kind === offerParam);
     if (!offerKind) return redirect("/dashboard/subscribe");
 
@@ -38,7 +37,7 @@ export default async function CheckoutPage({
     const [{ data: profile }, { data: offerRow }] = await Promise.all([
         supabase
             .from("users")
-            .select("subscription_status, trial_discount_code, trial_discount_expires_at, mainframe_ends_at")
+            .select("subscription_status, mainframe_ends_at")
             .eq("id", user.id)
             .single(),
         supabase
@@ -57,16 +56,6 @@ export default async function CheckoutPage({
     if (!offer?.paddle_price_id || !getPurchasableOffers(status).includes(offerKind)) {
         return redirect("/dashboard/subscribe");
     }
-
-    // Même règle que /dashboard/subscribe : seul le code -20 % généré pour cet utilisateur, non
-    // expiré, et pour l'abonnement standard, est transmis (createCheckout le revérifie).
-    const isPromoValid = !!(
-        offerKind === "SUBSCRIPTION" &&
-        isPaddleTrialDiscountCode(promoCode) &&
-        profile?.trial_discount_code === promoCode &&
-        profile.trial_discount_expires_at &&
-        new Date(profile.trial_discount_expires_at) > new Date()
-    );
 
     const isSubscription = offerKind === "SUBSCRIPTION";
     const isLifetimeFamily = !isSubscription;
@@ -98,12 +87,6 @@ export default async function CheckoutPage({
                     </li>
                 ))}
             </ul>
-            {isPromoValid && (
-                <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-emerald-50 text-emerald-800 text-sm font-semibold">
-                    <Tag className="h-4 w-4 shrink-0" />
-                    20% discount applied
-                </div>
-            )}
             {status === "ACTIVE" && offerKind === "LIFETIME" && (
                 <p className="text-xs text-ui-muted">
                     Your monthly subscription will stop at the end of your current billing period — you won&apos;t be charged for it again.
@@ -116,7 +99,7 @@ export default async function CheckoutPage({
         <div className="max-w-5xl mx-auto font-sans flex flex-col gap-8">
             <div>
                 <Link
-                    href={`/dashboard/subscribe${isPromoValid ? `?promo=${encodeURIComponent(promoCode!)}` : ""}`}
+                    href="/dashboard/subscribe"
                     className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ui-accent hover:underline mb-4"
                 >
                     <ArrowLeft className="h-3.5 w-3.5" />
@@ -126,7 +109,7 @@ export default async function CheckoutPage({
                 <p className="mt-1 text-sm text-ui-muted">Complete your payment to unlock your access right away.</p>
             </div>
 
-            <InlineCheckout offerKind={offerKind} promoCode={isPromoValid ? promoCode : undefined} summary={summary} />
+            <InlineCheckout offerKind={offerKind} summary={summary} />
         </div>
     );
 }

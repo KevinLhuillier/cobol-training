@@ -22,7 +22,6 @@ const DATA_EVENTS = new Set([
 
 interface InlineCheckoutProps {
     offerKind: OfferKind;
-    promoCode?: string;
     /** Présentation de l'offre (titre, avantages), rendue côté serveur au-dessus des totaux. */
     summary: React.ReactNode;
 }
@@ -40,7 +39,7 @@ function formatMoney(amount: number, currency: string): string {
  * Les paramètres viennent de createCheckout (serveur) comme pour l'ancien overlay : le webhook
  * identifie toujours l'acheteur par son client Paddle, jamais par ce que transmet le navigateur.
  */
-export function InlineCheckout({ offerKind, promoCode, summary }: InlineCheckoutProps) {
+export function InlineCheckout({ offerKind, summary }: InlineCheckoutProps) {
     const [status, setStatus] = useState<"loading" | "ready" | "completed" | "error">("loading");
     const [error, setError] = useState<string | null>(null);
     const [checkout, setCheckout] = useState<CheckoutEventsData | null>(null);
@@ -65,7 +64,7 @@ export function InlineCheckout({ offerKind, promoCode, summary }: InlineCheckout
 
         (async () => {
             try {
-                const [params, paddle] = await Promise.all([createCheckout(offerKind, promoCode), getPaddleClient()]);
+                const [params, paddle] = await Promise.all([createCheckout(offerKind), getPaddleClient()]);
                 if (cancelled) return;
                 if (!paddle) throw new Error("The payment form couldn't be loaded. If you use an ad blocker, please disable it for this page.");
 
@@ -73,7 +72,6 @@ export function InlineCheckout({ offerKind, promoCode, summary }: InlineCheckout
                     items: [{ priceId: params.priceId, quantity: 1 }],
                     customer: { id: params.customerId },
                     customData: params.customData,
-                    ...(params.discountCode ? { discountCode: params.discountCode } : {}),
                     settings: {
                         displayMode: "inline",
                         variant: "one-page",
@@ -100,7 +98,7 @@ export function InlineCheckout({ offerKind, promoCode, summary }: InlineCheckout
             // d'iframe Paddle orpheline.
             getPaddleClient().then((paddle) => paddle?.Checkout.close());
         };
-    }, [offerKind, promoCode]);
+    }, [offerKind]);
 
     const currency = checkout?.currency_code;
     const totals = checkout?.totals;

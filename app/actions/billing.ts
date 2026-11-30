@@ -4,7 +4,6 @@ import { createClient } from "@/utils/supabase/server";
 import { createAdminClient } from "@/utils/supabase/admin";
 import { stripe } from "@/utils/stripe";
 import { getPaddle, findOrCreatePaddleCustomer } from "@/utils/paddle";
-import { isPaddleTrialDiscountCode } from "@/utils/paddle-trial-discount";
 import { sendSubscriptionCancellationScheduledEmail } from "@/utils/mail";
 import { getPurchasableOffers, type OfferKind } from "@/utils/offers";
 import { getEffectiveStatus } from "@/utils/subscription";
@@ -12,7 +11,6 @@ import { getEffectiveStatus } from "@/utils/subscription";
 export interface PaddleCheckoutParams {
     priceId: string;
     customerId: string;
-    discountCode: string | null;
     customData: { supabase_user_id: string; offer_kind: OfferKind };
 }
 
@@ -24,7 +22,7 @@ export interface PaddleCheckoutParams {
  * identifie l'utilisateur par son client Paddle (créé et enregistré ici) et le type d'offre par
  * les custom_data du Price, jamais par les custom_data du checkout.
  */
-export async function createCheckout(offerKind: OfferKind = "SUBSCRIPTION", promoCode?: string): Promise<PaddleCheckoutParams> {
+export async function createCheckout(offerKind: OfferKind = "SUBSCRIPTION"): Promise<PaddleCheckoutParams> {
     const supabase = await createClient();
 
     const { data: { user } } = await supabase.auth.getUser();
@@ -32,7 +30,7 @@ export async function createCheckout(offerKind: OfferKind = "SUBSCRIPTION", prom
 
     const { data: profile } = await supabase
         .from("users")
-        .select("email, paddle_customer_id, subscription_status, mainframe_ends_at, trial_discount_code, trial_discount_expires_at")
+        .select("email, paddle_customer_id, subscription_status, mainframe_ends_at")
         .eq("id", user.id)
         .single();
 
@@ -74,23 +72,9 @@ export async function createCheckout(offerKind: OfferKind = "SUBSCRIPTION", prom
         }
     }
 
-    // Le code -20 % de relance fin d'essai n'est pré-appliqué que s'il appartient bien à cet
-    // utilisateur, n'a pas expiré, et concerne l'abonnement standard. Les anciens codes Stripe
-    // (générés avant la bascule) ne sont pas reconnus par Paddle : on les ignore.
-    const discountCode =
-        offerKind === "SUBSCRIPTION" &&
-        promoCode &&
-        isPaddleTrialDiscountCode(promoCode) &&
-        profile.trial_discount_code === promoCode &&
-        profile.trial_discount_expires_at &&
-        new Date(profile.trial_discount_expires_at) > new Date()
-            ? promoCode
-            : null;
-
     return {
         priceId: offer.paddle_price_id,
         customerId,
-        discountCode,
         customData: { supabase_user_id: user.id, offer_kind: offerKind },
     };
 }
