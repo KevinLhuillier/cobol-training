@@ -14,10 +14,10 @@ export const metadata = {
 
 export default function PrivacyPage() {
     return (
-        <LegalPage title="Privacy Policy" lastUpdated="November 29, 2026">
+        <LegalPage title="Privacy Policy" lastUpdated="November 30, 2026">
             <LegalSection title="1. Who We Are">
                 <p>
-                    This Privacy Policy explains how Cobol Training (&ldquo;we,&rdquo; &ldquo;us,&rdquo; or
+                    This Privacy Policy explains how Kévin Lhuillier, trading as Cobol Training (&ldquo;we,&rdquo; &ldquo;us,&rdquo; or
                     &ldquo;our&rdquo;), the operator of cobol-training.com (the &ldquo;Site&rdquo;), collects, uses and
                     shares your personal data when you visit the Site or use our courses and services (the
                     &ldquo;Services&rdquo;). We are the data controller for the data described below and act in line with
