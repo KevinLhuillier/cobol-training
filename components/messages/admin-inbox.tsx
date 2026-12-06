@@ -25,11 +25,11 @@ export function AdminInbox({ conversations, children }: { conversations: InboxCo
     const activeStudentId = useSelectedLayoutSegment();
 
     return (
-        <div className="bg-white rounded-xl border border-ui-line overflow-hidden lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:h-[calc(100vh-15rem)] lg:min-h-[560px]">
+        <div className="flex-1 min-h-0 bg-white rounded-xl border border-ui-line overflow-hidden flex flex-col lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
             <nav
                 aria-label="Conversations"
                 className={cn(
-                    "lg:border-r border-ui-line overflow-y-auto scrollbar-site p-2",
+                    "flex-1 min-h-0 lg:border-r border-ui-line overflow-y-auto scrollbar-site p-2",
                     activeStudentId ? "hidden lg:block" : "block"
                 )}
             >
@@ -85,8 +85,8 @@ export function AdminInbox({ conversations, children }: { conversations: InboxCo
                 )}
             </nav>
 
-            {/* Hauteur bornée (aussi sous lg) pour que le fil défile à l'intérieur du volet. */}
-            <div className={cn("min-w-0 h-[calc(100vh-13rem)] min-h-[480px] lg:h-auto lg:min-h-0 flex-col", activeStudentId ? "flex" : "hidden lg:flex")}>
+            {/* Remplit la hauteur restante (le layout est borné à l'écran) : le fil défile à l'intérieur du volet. */}
+            <div className={cn("flex-1 min-w-0 min-h-0 flex-col", activeStudentId ? "flex" : "hidden lg:flex")}>
                 {children}
             </div>
         </div>

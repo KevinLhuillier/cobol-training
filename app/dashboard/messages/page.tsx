@@ -31,7 +31,7 @@ export default async function MessagesPage() {
         .order("created_at", { ascending: true });
 
     return (
-        <div className="max-w-4xl mx-auto flex flex-col gap-6">
+        <div className="flex-1 min-h-0 flex flex-col gap-5">
             <div>
                 <h1 className="text-2xl md:text-[26px] font-bold text-slate-900 tracking-tight">Messages</h1>
                 <p className="mt-1 text-sm text-ui-muted">Ask your instructor anything about the course or your mainframe access.</p>
@@ -44,6 +44,7 @@ export default async function MessagesPage() {
                 initialMessages={(messages || []) as ChatMessage[]}
                 counterpartName="Kevin"
                 counterpartInitial="K"
+                className="flex-1 min-h-0 h-auto"
             />
         </div>
     );
