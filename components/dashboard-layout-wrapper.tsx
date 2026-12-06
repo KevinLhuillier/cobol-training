@@ -23,6 +23,26 @@ export function DashboardLayoutWrapper({ header, sidebar, children }: DashboardL
         return <>{children}</>;
     }
 
+    // Messagerie (étudiant et admin) : mise en page « application », bornée à la hauteur de l'écran,
+    // sans pied de page ni largeur max, pour que la liste des conversations et le fil occupent tout
+    // l'espace disponible (le défilement se fait à l'intérieur des volets, pas sur la page).
+    const isMessagesPage =
+        pathname?.startsWith("/dashboard/messages") || pathname?.startsWith("/dashboard/admin/messages");
+
+    if (isMessagesPage) {
+        return (
+            <MobileSidebarProvider>
+                <div className="h-dvh overflow-hidden bg-ui-page font-sans flex">
+                    <MobileSidebarDrawer>{sidebar}</MobileSidebarDrawer>
+                    <div className="flex-1 min-w-0 min-h-0 flex flex-col px-4 py-5 md:px-8 lg:px-10 lg:py-6 gap-5">
+                        {header}
+                        <main className="flex-1 min-w-0 min-h-0 flex flex-col">{children}</main>
+                    </div>
+                </div>
+            </MobileSidebarProvider>
+        );
+    }
+
     // Design « Soft Structure » : la sidebar est un rail blanc collé au bord gauche (à partir de lg),
     // le contenu est posé sur le fond gris clair. Sous lg, la sidebar devient un tiroir ouvert par
     // le hamburger du header (cf. components/mobile-sidebar.tsx).
